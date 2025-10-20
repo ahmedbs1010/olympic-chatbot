@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Olympic Chatbot</title>
+<style>
+  body { font-family: Arial; background:#f9f9f9; margin:0; padding:1rem; }
+  #chat { height:400px; overflow-y:auto; background:#fff; padding:1rem; border-radius:10px; }
+  .user { color:#0078d7; margin-top:0.5rem; }
+  .bot  { color:#333; margin:0.3rem 0 0.8rem 1rem; }
+  #inputBox { width:100%; padding:0.5rem; border-radius:5px; border:1px solid #ccc; }
+</style>
+</head>
+<body>
+<h3>🤖 Olympic AI Chatbot</h3>
+<div id="chat"></div>
+<input id="inputBox" placeholder="Ask something about the Olympics..." />
+
+<script>
+const HF_TOKEN = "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";      //  ← put your real key here
+const MODEL = "mistralai/Mistral-7B-Instruct";
+
+const chat = document.getElementById('chat');
+const input = document.getElementById('inputBox');
+
+async function ask(question) {
+  chat.innerHTML += `<div class='user'><b>You:</b> ${question}</div>`;
+  input.value = "";
+  const res = await fetch(`https://api-inference.huggingface.co/models/${MODEL}`, {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${HF_TOKEN}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ inputs: `Question: ${question}\nAnswer:` })
+  });
+  const data = await res.json();
+  const answer = data[0]?.generated_text?.split("Answer:")[1] || data.generated_text || JSON.stringify(data);
+  chat.innerHTML += `<div class='bot'><b>Bot:</b> ${answer}</div>`;
+  chat.scrollTop = chat.scrollHeight;
+}
+
+input.addEventListener("keypress", e => {
+  if (e.key === "Enter" && input.value.trim() !== "") ask(input.value.trim());
+});
+</script>
+</body>
+</html>
